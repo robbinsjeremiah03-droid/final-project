@@ -1,14 +1,16 @@
 // 'https://www.omdbapi.com/?i=tt3896198&apikey=f4563a13'
-
-async function main(searchTerm = 'avengers'){
+let moviesData = {search: []};
+async function main(searchTerm){
     const loading = document.querySelector('#loading');
     loading.classList.remove('hidden')
     const movies = await fetch(`https://www.omdbapi.com/?s=${encodeURIComponent(searchTerm)}&apikey=f4563a13`)
-    const moviesData = await movies.json();
+    moviesData = await movies.json();
     loading.classList.add('hidden');
 
     if (moviesData.Response === 'True'){
-        renderMovies(moviesData.Search)
+        const movieList = renderMovies(moviesData.Search)
+        console.log(moviesData, moviesData.Search)
+        document.querySelector('#movie-results').innerHTML = movieList
     }else{
         document.querySelector('#movie-results').innerHTML = '<p>No movies found.</p>';
     }
@@ -29,8 +31,15 @@ function renderMovies(movies){
         </div>`;
     }).join('');
 
-    document.querySelector('#movie-results').innerHTML = movieResults;
+    return movieResults
+
 }
+
+// function updateDisplay(){
+//     const sortSelect = document.querySelector('#sortSelect');
+//     sortSelect.addEventListener('change', updateDisplay);
+// }
+
 
 const searchForm = document.querySelector("#searchForm");
 const searchInput = document.querySelector("#searchInput");
@@ -42,7 +51,29 @@ searchForm.addEventListener("submit", (event) => {
 
     if (searchTerm) {
         main(searchTerm);
+        console.log(searchTerm)
     }
 });
 
-main("avengers");
+const sortSelect = document.querySelector('#sortSelect');
+const movieContainer = document.querySelector('#movie-results');
+
+function updateDisplay(){
+    const sortValue = sortSelect.value;
+    let sortedMovies = [...moviesData.Search];
+    if (sortValue === "a-z"){
+        sortedMovies.sort((a, b) => a.Title.localeCompare(b.Title));
+    }
+    if (sortValue === "z-a"){
+        sortedMovies.sort((a, b) => b.Title.localeCompare(a.Title))
+    }
+    if(sortValue === "newest"){
+        sortedMovies.sort((a,b) => Number(b.Year) - Number(a.Year))
+    }
+    if(sortValue === "oldest"){
+        sortedMovies.sort((a,b) => Number(a.Year) - Number(b.Year))
+    }
+    movieContainer.innerHTML = renderMovies(sortedMovies);
+}
+
+sortSelect.addEventListener("change", updateDisplay);
