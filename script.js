@@ -77,3 +77,4 @@ function updateDisplay(){
 }
 
 sortSelect.addEventListener("change", updateDisplay);
+main ('marvel');
